@@ -83,7 +83,7 @@ function VenueBody({ venue, topPadding }: { venue: VenueDetail; topPadding: numb
 
   const images = useMemo(() => (venue.images ?? []).filter((img) => img.imageUrl), [venue.images]);
   // 3D 시야 미리보기가 있는 공연장은 사진 대신 그 화면을 보여준다
-  const seatView = seatViewUrl(venue.id);
+  const seatView = seatViewUrl(venue.name);
   const credits = [...new Set(images.map((img) => img.credit).filter(Boolean))] as string[];
   const concerts = venue.upcomingConcerts ?? [];
   const concertDetails = useVenueConcertDetails(concerts.map((c) => c.id));
