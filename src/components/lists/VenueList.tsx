@@ -11,26 +11,34 @@ import { FilterPill } from '@/components/FilterPill';
 import { useVenueList, venueGroupOf, VENUE_REGIONS, type VenueListItem } from '@/features/venues';
 import { colors, fontFamily, MAX_FONT_SCALE, radius, spacing } from '@/theme';
 
-// 공연장 목록: 지역으로 거르고 이름으로 검색해서, 가나다순으로 고른다 (카드 없이 가로 사진 줄)
+const collator = new Intl.Collator('ko');
+const SORT_OPTIONS = [
+  { value: 'count', label: '공연 많은 순' },
+  { value: 'name', label: '가나다순' },
+] as const;
+
+// 공연장 목록: 지역으로 거르고 이름으로 검색한다. 기본은 공연 많은 순 (카드 없이 가로 사진 줄)
 // title: 맨 위에 놓을 제목 영역(탭에서 쓸 때), topPadding: 위에 비워둘 높이
 export function VenueList({ title, topPadding = 0 }: { title?: ReactNode; topPadding?: number }) {
   const listRef = useRef<FlatListInstance>(null);
   const [showTop, setShowTop] = useState(false);
   const [region, setRegion] = useState('전체');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]['value']>('count');
   const { data, isPending, error, refetch, isRefetching } = useVenueList(region);
 
-  // 가나다순(초성 묶음 순서)으로 한 줄로 이어 보여준다
+  // 공연 많은 순은 서버가 준 순서 그대로, 가나다순은 초성 묶음 순서로 이어 보여준다
   const venues = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     const filtered = (data ?? []).filter((v) => !keyword || v.name.toLowerCase().includes(keyword) || (v.address ?? '').toLowerCase().includes(keyword));
+    if (sort === 'count') return filtered;
     const groups = new Map<string, VenueListItem[]>();
-    filtered.forEach((v) => {
+    [...filtered].sort((a, b) => collator.compare(a.name, b.name)).forEach((v) => {
       const key = venueGroupOf(v.name);
       groups.set(key, [...(groups.get(key) ?? []), v]);
     });
     return [...groups.values()].flat();
-  }, [data, query]);
+  }, [data, query, sort]);
 
   const header = (
     <View style={styles.header}>
@@ -58,9 +66,28 @@ export function VenueList({ title, topPadding = 0 }: { title?: ReactNode; topPad
         ))}
       </ScrollView>
       {!isPending && !error ? (
-        <AppText size={14} color={colors.textMuted}>
-          공연장 {venues.length}곳
-        </AppText>
+        <View style={styles.countRow}>
+          <AppText size={14} color={colors.textMuted}>
+            공연장 {venues.length}곳
+          </AppText>
+          <View style={styles.sorts}>
+            {SORT_OPTIONS.map((option) => (
+              <Pressable
+                key={option.value}
+                onPress={() => setSort(option.value)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sort === option.value }}>
+                <AppText
+                  size={14}
+                  weight={sort === option.value ? 'bold' : 'medium'}
+                  color={sort === option.value ? colors.text : colors.textMuted}>
+                  {option.label}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       ) : null}
     </View>
   );
@@ -143,6 +170,8 @@ const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.pageBg },
   content: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sorts: { flexDirection: 'row', gap: spacing.md },
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card },
   searchInput: { flex: 1, fontFamily: fontFamily.regular, fontSize: 16, color: colors.text, paddingVertical: 0 },
   pressed: { opacity: 0.85 },

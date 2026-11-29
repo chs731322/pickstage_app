@@ -126,9 +126,7 @@ export type VenueListItem = { id: number; name: string; address: string | null; 
 
 export const VENUE_REGIONS = ['전체', '서울', '인천', '경기', '부산', '강원'] as const;
 
-const collator = new Intl.Collator('ko');
-
-// 공연장을 한 번에 모두 받아 가나다순으로 정렬한다 (웹과 같은 방식. 전국 100곳 안팎이라 한 번에 받아도 가볍다)
+// 공연장을 한 번에 모두 받는다. 서버가 공연 많은 순으로 준다 (전국 100곳 안팎이라 한 번에 받아도 가볍다)
 export function useVenueList(region: string) {
   return useQuery({
     queryKey: ['venues', 'list', region],
@@ -137,7 +135,7 @@ export function useVenueList(region: string) {
       const res = await api.get<ApiResponse<{ content: VenueListItem[] }>>('/api/venues', {
         params: { region: region === '전체' ? undefined : region, size: 300 },
       });
-      return [...(res.data.data.content ?? [])].sort((a, b) => collator.compare(a.name, b.name));
+      return res.data.data.content ?? [];
     },
   });
 }
