@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { TOP_BUTTON_OFFSET, ToTopButton } from '@/components/ToTopButton';
 import { FilterPill } from '@/components/FilterPill';
 import { useVenueList, venueGroupOf, VENUE_REGIONS, type VenueListItem } from '@/features/venues';
+import { seatViewUrl } from '@/lib/seatView';
 import { colors, fontFamily, MAX_FONT_SCALE, radius, spacing } from '@/theme';
 
 const collator = new Intl.Collator('ko');
@@ -17,7 +18,7 @@ const SORT_OPTIONS = [
   { value: 'name', label: '가나다순' },
 ] as const;
 
-// 공연장 목록: 지역으로 거르고 이름으로 검색한다. 기본은 공연 많은 순 (카드 없이 가로 사진 줄)
+// 공연장 목록: 지역으로 거르고 이름으로 검색한다. 기본은 공연 많은 순 (사진 대신 예정 공연 포스터)
 // title: 맨 위에 놓을 제목 영역(탭에서 쓸 때), topPadding: 위에 비워둘 높이
 export function VenueList({ title, topPadding = 0 }: { title?: ReactNode; topPadding?: number }) {
   const listRef = useRef<FlatListInstance>(null);
@@ -126,37 +127,46 @@ export function VenueList({ title, topPadding = 0 }: { title?: ReactNode; topPad
   );
 }
 
+// "2027-03-01" -> "3.1"
+const shortDate = (date?: string | null) => (date ? date.split('-').slice(1).map(Number).join('.') : '');
+
+// 공연장 한 줄: 이름, 가까운 공연, 예정 공연 포스터 (폰은 좁아서 포스터를 글 아래에 둔다)
 function VenueRow({ venue }: { venue: VenueListItem }) {
+  const posters = venue.posters ?? [];
+  const count = venue.upcomingCount ?? 0;
   return (
     <Pressable
       onPress={() => router.push(`/venue/${venue.id}`)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={`${venue.name} 공연장 보기`}>
-      {venue.image ? (
-        <Image source={{ uri: venue.image }} style={styles.thumb} contentFit="cover" transition={150} />
-      ) : (
-        <View style={[styles.thumb, styles.noThumb]}>
-          <SymbolView name={{ ios: 'building.2', android: 'apartment', web: 'apartment' }} tintColor={colors.textMuted} size={26} />
-        </View>
-      )}
-      <View style={styles.info}>
-        <AppText weight="bold" size={16} numberOfLines={1}>
+      <View style={styles.nameRow}>
+        <AppText weight="bold" size={16} numberOfLines={1} style={styles.name}>
           {venue.name}
         </AppText>
-        {venue.address ? (
-          <AppText size={14} color={colors.textSecondary} numberOfLines={2} style={styles.address}>
-            {venue.address}
-          </AppText>
-        ) : null}
-        {venue.region ? (
-          <View style={styles.tag}>
-            <AppText weight="semibold" size={12} color={colors.textSecondary}>
-              {venue.region}
+        {seatViewUrl(venue.name) ? (
+          <View style={styles.chip}>
+            <AppText weight="bold" size={12} color={colors.brandStrong}>
+              3D 시야
             </AppText>
           </View>
         ) : null}
       </View>
+      <AppText size={13} color={colors.textSecondary}>
+        {[venue.region, count > 0 ? `예정 ${count}` : '예정 공연 없음'].filter(Boolean).join(' · ')}
+      </AppText>
+      {venue.nextTitle ? (
+        <AppText weight="semibold" size={14} numberOfLines={1} style={styles.next}>
+          {shortDate(venue.nextStartDate)} {venue.nextTitle}
+        </AppText>
+      ) : null}
+      {posters.length > 0 ? (
+        <View style={styles.posters}>
+          {posters.map((uri, i) => (
+            <Image key={`${uri}-${i}`} source={{ uri }} style={styles.poster} contentFit="cover" transition={150} />
+          ))}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -165,8 +175,13 @@ const styles = StyleSheet.create({
   // 지역 칩 줄은 화면 양끝까지 넘겨 보도록 안쪽 여백만큼 바깥으로 넓힌다
   pillsScroll: { marginHorizontal: -spacing.md, flexGrow: 0 },
   pills: { gap: spacing.sm, paddingHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  thumb: { width: 116, height: 88, borderRadius: radius.md, backgroundColor: colors.card },
+  row: { gap: 2, padding: spacing.md, marginBottom: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.card },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { flexShrink: 1 },
+  chip: { paddingHorizontal: spacing.sm, paddingVertical: 1, borderRadius: radius.pill, backgroundColor: colors.brandTint },
+  next: { marginTop: spacing.sm },
+  posters: { flexDirection: 'row', gap: 6, marginTop: spacing.sm },
+  poster: { width: 62, height: 82, borderRadius: radius.sm, backgroundColor: colors.surface },
   list: { flex: 1, backgroundColor: colors.pageBg },
   content: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
@@ -175,10 +190,6 @@ const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card },
   searchInput: { flex: 1, fontFamily: fontFamily.regular, fontSize: 16, color: colors.text, paddingVertical: 0 },
   pressed: { opacity: 0.85 },
-  noThumb: { alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1, gap: spacing.xs },
-  address: { lineHeight: 19 },
-  tag: { alignSelf: 'flex-start' },
   state: { marginTop: spacing.xl },
   center: { textAlign: 'center', lineHeight: 24 },
 });

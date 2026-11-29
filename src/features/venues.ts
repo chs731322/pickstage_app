@@ -122,7 +122,18 @@ export function parseFacilities(raw: string | null): VenueFacilities | null {
 
 // ───── 공연장 목록 ─────
 
-export type VenueListItem = { id: number; name: string; address: string | null; region: string | null; image: string | null };
+export type VenueListItem = {
+  id: number;
+  name: string;
+  address: string | null;
+  region: string | null;
+  image: string | null;
+  // 서버가 아직 새 버전이 아니면 없을 수 있다
+  upcomingCount?: number;
+  nextTitle?: string | null;
+  nextStartDate?: string | null;
+  posters?: string[];
+};
 
 export const VENUE_REGIONS = ['전체', '서울', '인천', '경기', '부산', '강원'] as const;
 
