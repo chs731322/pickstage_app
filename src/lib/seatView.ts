@@ -5,6 +5,8 @@ const SEAT_VIEWS: Record<string, string> = {
   '고려대학교 화정체육관': '/seat-view/hwajeong.html',
   '올림픽공원 올림픽홀': '/seat-view/olympic-hall.html',
   'KSPO DOME': '/seat-view/kspo-dome.html',
+  '롤링홀': '/seat-view/rollinghall.html',
+  'KT&G 상상마당 라이브홀': '/seat-view/sangsang.html',
   '벡스코 오디토리움': '/seat-view/bexco-auditorium.html',
   // 공식 이름은 '우리WON뱅킹홀'로 바뀌었다. DB 이름을 바꿔도 뜨도록 둘 다 둔다
   '블루스퀘어 마스터카드홀': '/seat-view/bluesquare.html',
