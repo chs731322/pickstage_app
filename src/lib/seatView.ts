@@ -16,6 +16,14 @@ const SEAT_VIEWS: Record<string, string> = {
   '킨텍스': '/seat-view/kintex.html',
   '킨텍스 제2전시장': '/seat-view/kintex.html',
   '킨텍스 7·8·9홀': '/seat-view/kintex.html',
+  '예스24 원더로크홀': '/seat-view/wanderloch.html',
+  'KT&G 상상마당 부산': '/seat-view/sangsang-busan.html',
+  '현대카드 언더스테이지': '/seat-view/understage.html',
+  '무신사 개러지': '/seat-view/musinsa-garage.html',
+  '연세대학교 대강당': '/seat-view/yonsei.html',
+  '마포아트센터': '/seat-view/mapo.html',
+  'KBS 아레나': '/seat-view/kbs-arena.html',
+  '예스24 라이브홀': '/seat-view/yes24-livehall.html',
 };
 
 export function seatViewUrl(venueName: string): string | null {
