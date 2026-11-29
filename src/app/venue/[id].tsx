@@ -24,6 +24,7 @@ import { PosterCard } from '@/components/PosterCard';
 import { ReportBlockMenu } from '@/components/ReportBlockMenu';
 import { ReviewHighlightCard } from '@/components/ReviewHighlightCard';
 import { ReviewFormSheet } from '@/components/ReviewFormSheet';
+import { SeatView } from '@/components/SeatView';
 import {
   parseFacilities,
   useCreateReview,
@@ -35,6 +36,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { heroHeaderOptions } from '@/lib/heroHeader';
 import { SITE_URL } from '@/lib/links';
+import { seatViewUrl } from '@/lib/seatView';
 import { colors, radius, spacing } from '@/theme';
 
 export default function VenueScreen() {
@@ -80,6 +82,8 @@ function VenueBody({ venue, topPadding }: { venue: VenueDetail; topPadding: numb
   const [page, setPage] = useState(0);
 
   const images = useMemo(() => (venue.images ?? []).filter((img) => img.imageUrl), [venue.images]);
+  // 3D 시야 미리보기가 있는 공연장은 사진 대신 그 화면을 보여준다
+  const seatView = seatViewUrl(venue.id);
   const credits = [...new Set(images.map((img) => img.credit).filter(Boolean))] as string[];
   const concerts = venue.upcomingConcerts ?? [];
   const concertDetails = useVenueConcertDetails(concerts.map((c) => c.id));
@@ -115,7 +119,12 @@ function VenueBody({ venue, topPadding }: { venue: VenueDetail; topPadding: numb
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* 맨 위: 검정 바탕에 공연장 사진 (옆으로 넘겨 본다) */}
         <View style={[styles.hero, { paddingTop: topPadding + spacing.md }]}>
-          {images.length > 0 ? (
+          {seatView ? (
+            <SeatView
+              url={seatView}
+              style={[styles.photo, { width: width - spacing.md * 2, height: ((width - spacing.md * 2) * 4) / 3 }]}
+            />
+          ) : images.length > 0 ? (
             <>
               <FlatList
                 data={images}
