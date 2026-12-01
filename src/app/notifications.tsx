@@ -22,6 +22,7 @@ const ICONS: Record<string, { ios: string; android: string; web: string }> = {
   concert_day: { ios: 'music.note', android: 'music_note', web: 'music_note' },
   custom: { ios: 'bell', android: 'notifications', web: 'notifications' },
   comment: { ios: 'bubble.left', android: 'chat_bubble_outline', web: 'chat_bubble_outline' },
+  cancelled: { ios: 'xmark.circle', android: 'cancel', web: 'cancel' },
 };
 
 // 알림: 티켓 오픈·공연 당일·내가 예약한 알림·댓글. 누르면 읽음으로 바뀌고 해당 공연·글로 이동한다.

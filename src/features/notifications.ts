@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { ApiResponse } from '@/types/api';
 
-export type NotificationType = 'ticket_open' | 'concert_day' | 'custom' | 'comment';
+export type NotificationType = 'ticket_open' | 'concert_day' | 'custom' | 'comment' | 'cancelled';
 
 export type NotificationItem = {
   id: number;
@@ -25,6 +25,7 @@ export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
   concert_day: '공연 당일',
   custom: '내 알림',
   comment: '댓글',
+  cancelled: '공연 취소',
 };
 
 const PAGE_SIZE = 20;
