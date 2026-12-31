@@ -106,6 +106,8 @@ function ArtistBody({ artist, topPadding }: { artist: ArtistDetail; topPadding: 
     { label: 'Instagram', logo: require('../../../assets/images/brand/instagram.svg'), url: artist.instagramUrl },
     { label: '공식 사이트', logo: require('../../../assets/images/brand/website.svg'), url: artist.officialUrl },
   ].filter((link) => link.url);
+  // 멜론 주소를 아직 넣지 않은 아티스트는 검색 결과로 보낸다
+  const melonUrl = artist.melonUrl || `https://www.melon.com/search/artist/index.htm?q=${encodeURIComponent(artist.name)}`;
 
   const handleFavorite = () => {
     if (!isLoggedIn) {
@@ -184,20 +186,24 @@ function ArtistBody({ artist, topPadding }: { artist: ArtistDetail; topPadding: 
           ) : null}
 
           {/* 바로가기(스포티파이·인스타그램·공식 사이트) 동그라미 */}
-          {links.length > 0 ? (
-            <View style={styles.actions}>
-              {links.map((link) => (
-                <Pressable
-                  key={link.label}
-                  onPress={() => WebBrowser.openBrowserAsync(link.url!)}
-                  style={styles.linkCircle}
-                  accessibilityRole="link"
-                  accessibilityLabel={link.label}>
-                  <Image source={link.logo} style={styles.linkLogo} contentFit="contain" />
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
+          <View style={styles.actions}>
+            {links.map((link) => (
+              <Pressable
+                key={link.label}
+                onPress={() => WebBrowser.openBrowserAsync(link.url!)}
+                style={styles.linkCircle}
+                accessibilityRole="link"
+                accessibilityLabel={link.label}>
+                <Image source={link.logo} style={styles.linkLogo} contentFit="contain" />
+              </Pressable>
+            ))}
+            <Pressable
+              onPress={() => WebBrowser.openBrowserAsync(melonUrl)}
+              style={styles.melonButton}
+              accessibilityRole="link">
+              <AppText weight="bold" color="#ffffff" style={styles.melonLabel}>{artist.melonUrl ? '멜론' : '멜론에서 검색'}</AppText>
+            </Pressable>
+          </View>
         </View>
 
         {artist.description ? (
@@ -302,6 +308,17 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.ms, alignSelf: 'stretch', marginTop: spacing.sm },
   linkLogo: { width: 24, height: 24 },
+  melonButton: {
+    height: 52,
+    paddingHorizontal: 20,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+  },
+  melonLabel: { fontSize: 14 },
   linkCircle: {
     width: 52,
     height: 52,

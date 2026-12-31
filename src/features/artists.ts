@@ -27,6 +27,7 @@ export type ArtistDetail = {
   officialUrl: string | null;
   instagramUrl: string | null;
   spotifyUrl: string | null;
+  melonUrl?: string | null;
   description: string | null;
   upcomingConcerts: ArtistConcert[] | null;
   pastConcerts: ArtistConcert[] | null;
