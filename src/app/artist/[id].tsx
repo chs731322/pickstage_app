@@ -103,11 +103,12 @@ function ArtistBody({ artist, topPadding }: { artist: ArtistDetail; topPadding: 
   const spotifyId = spotifyArtistId(artist.spotifyUrl);
   const links = [
     { label: 'Spotify', logo: require('../../../assets/images/brand/spotify.svg'), url: artist.spotifyUrl },
+    { label: '멜론', logo: require('../../../assets/images/brand/melon.svg'), url: artist.melonUrl },
     { label: 'Instagram', logo: require('../../../assets/images/brand/instagram.svg'), url: artist.instagramUrl },
     { label: '공식 사이트', logo: require('../../../assets/images/brand/website.svg'), url: artist.officialUrl },
   ].filter((link) => link.url);
   // 멜론 주소를 아직 넣지 않은 아티스트는 검색 결과로 보낸다
-  const melonUrl = artist.melonUrl || `https://www.melon.com/search/artist/index.htm?q=${encodeURIComponent(artist.name)}`;
+  const melonSearchUrl = `https://www.melon.com/search/artist/index.htm?q=${encodeURIComponent(artist.name)}`;
 
   const handleFavorite = () => {
     if (!isLoggedIn) {
@@ -197,12 +198,16 @@ function ArtistBody({ artist, topPadding }: { artist: ArtistDetail; topPadding: 
                 <Image source={link.logo} style={styles.linkLogo} contentFit="contain" />
               </Pressable>
             ))}
-            <Pressable
-              onPress={() => WebBrowser.openBrowserAsync(melonUrl)}
-              style={styles.melonButton}
-              accessibilityRole="link">
-              <AppText weight="bold" color="#ffffff" style={styles.melonLabel}>{artist.melonUrl ? '멜론' : '멜론에서 검색'}</AppText>
-            </Pressable>
+            {artist.melonUrl ? null : (
+              <Pressable
+                onPress={() => WebBrowser.openBrowserAsync(melonSearchUrl)}
+                style={styles.melonButton}
+                accessibilityRole="link"
+                accessibilityLabel="멜론에서 검색">
+                <Image source={require('../../../assets/images/brand/melon.svg')} style={styles.melonLogo} contentFit="contain" />
+                <AppText weight="bold" color="#ffffff" style={styles.melonLabel}>검색</AppText>
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -310,7 +315,9 @@ const styles = StyleSheet.create({
   linkLogo: { width: 24, height: 24 },
   melonButton: {
     height: 52,
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
+    gap: 6,
+    flexDirection: 'row',
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
@@ -318,6 +325,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.4)',
     backgroundColor: 'rgba(255,255,255,0.16)',
   },
+  melonLogo: { width: 20, height: 20 },
   melonLabel: { fontSize: 14 },
   linkCircle: {
     width: 52,
